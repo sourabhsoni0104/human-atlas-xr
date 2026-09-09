@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {createExplosionLayout} from './explosion-layout';
 import {decodeModelResponse} from './model-download';
 import {PointerTap} from './pointer-tap';
-import {SYSTEMS,type Atlas,type SceneState} from './anatomy';
+import {SYSTEMS,explanation,type Atlas,type SceneState} from './anatomy';
 import {applyFit,isolateDistance,isolateFrame} from './scene/camera-fit';
 import {createEnvironment} from './scene/environment';
 import {applyExplosion} from './scene/explosion';
@@ -118,7 +118,7 @@ const AnatomyScene=forwardRef<AnatomySceneHandle,Props>(function AnatomyScene({a
    const moving=Math.abs(amount-s.explode)>.0001;
    if(moving){amount=T.MathUtils.damp(amount,s.explode,8,dt);dirty=true;}
    if(changed||moving||lastExtent<0){updateExplosion(s);lastExtent=amount;}
-   if(immersive){manipulator.update();hands.update();const selectedIndex=s.selected[0]?partIndices.get(s.selected[0]):-1,selectedPart=selectedIndex===undefined||selectedIndex<0?undefined:atlas.parts[selectedIndex];spatialUI.update({mode:xrMode??'mr',selectedName:selectedPart?.name,selectedSystem:SYSTEMS.find(system=>system.id===selectedPart?.system)?.name,isolated:s.isolate});updateXRControllers();}
+   if(immersive){manipulator.update();hands.update();const selectedIndex=s.selected[0]?partIndices.get(s.selected[0]):-1,selectedPart=selectedIndex===undefined||selectedIndex<0?undefined:atlas.parts[selectedIndex];spatialUI.update({mode:xrMode??'mr',selectedName:selectedPart?.name,selectedSystem:SYSTEMS.find(system=>system.id===selectedPart?.system)?.name,selectedDescription:selectedPart?explanation(selectedPart.name,selectedPart.system):undefined,isolated:s.isolate});updateXRControllers();}
    if(!immersive&&(s.view!==lastView||s.reset!==lastReset)){fit(s.view,amount);lastView=s.view;lastReset=s.reset;}
    if(!immersive&&moving&&!s.isolate)fit(amount>.5?'front':s.view,Math.max(0,(amount-.3)/.7));
    const isolateKey=s.isolate?s.selected.join(',')+':'+s.reset+':'+s.inspectorOpen+':'+camera.aspect:'';
