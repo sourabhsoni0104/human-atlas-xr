@@ -5,6 +5,8 @@ import {PointerTap} from '../app/pointer-tap.ts';
 import {atlasTools} from '../app/agent-tools.ts';
 import {isolateDistance,isolateFrame,planFit} from '../app/scene/camera-fit.ts';
 import {explodeOffset,fanAngle} from '../app/scene/explosion.ts';
+import {correctSystems} from '../app/anatomy.ts';
+import {QUIZ,answers,newRound} from '../app/quiz.ts';
 import {findHoverTarget} from '../app/scene/hover-targets.ts';
 
 for (const file of ['atlas.json']) {
@@ -94,3 +96,15 @@ assert.equal(findHoverTarget(hoverTargets,135,100,12),-1,'the gap is out of reac
 assert.equal(findHoverTarget(hoverTargets,400,400,12),-1);
 assert.equal(findHoverTarget([],10,10,12),-1);
 console.log('Camera fit, isolate framing, explode displacement, and hover hit-testing checks passed.');
+
+// Quiz: every question has an answer the player can see, and no part answers two questions.
+const fixed=correctSystems(JSON.parse(await readFile(new URL('../public/models/atlas.json',import.meta.url)))),systemOf=new Map(fixed.parts.map(p=>[p.id,p.system]));
+const systemFor=name=>fixed.parts.find(p=>p.name.toLowerCase()===name)?.system;
+assert.equal(systemFor('right tibialis anterior'),'muscular');assert.equal(systemFor('fourth ventricle'),'nervous');assert.equal(systemFor('right femur'),'skeletal');
+for(const [id,set] of Object.entries(QUIZ)){
+ const owner=new Map();
+ for(const question of set.questions){const ids=answers(fixed,question);assert.ok(ids.length,`${id}: nothing matches ${question.name}`);
+  for(const part of ids){assert.ok(set.systems.includes(systemOf.get(part)),`${question.name} is hidden in ${id}`);assert.ok(!owner.has(part),`${question.name} and ${owner.get(part)} share a part`);owner.set(part,question.name);}}
+ const round=newRound(id);assert.equal(round.length,10);assert.equal(new Set(round).size,10);
+}
+console.log('Quiz answers and corrected systems passed.');

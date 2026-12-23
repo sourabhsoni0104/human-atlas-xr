@@ -18,7 +18,7 @@ export function applyExplosion(f:ExplosionFrame){
  f.parts.forEach((p,i)=>{
   const c=f.centers[i],destination=f.offsets[i];
   const [dx,dy,dz]=explodeOffset(f.amount,fanAngle(f.systems.findIndex(sys=>sys.id===p.system),f.systems.length),c,destination);
-  const selected=f.selection.has(p.id);f.data.set([dx,dy,dz,(f.isolate?selected:f.visible.has(p.system)||selected)?1:0],i*4);f.selectedData[i*4]=selected?255:0;
+  const selected=f.selection.has(p.id);f.data.set([dx,dy,dz,(f.isolate?selected:f.visible.has(p.system)||selected)?1:0],i*4);f.selectedData[i*4]=selected&&!f.isolate?255:0;
   f.markerPositions.set(f.data[i*4+3]>.5?[c.x+dx,c.y+dy,c.z+dz]:[10000,10000,10000],i*3);const mesh=f.pickers[i];if(mesh){mesh.position.set(dx,dy,dz);mesh.updateMatrix();mesh.updateMatrixWorld(true);}
  });
 }

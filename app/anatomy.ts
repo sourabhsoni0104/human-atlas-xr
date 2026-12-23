@@ -36,3 +36,18 @@ export const EXPLANATIONS:Record<string,string> = {
  'diaphragm':'A broad muscle separating the chest and abdomen. When it contracts, it increases chest volume and helps draw air into the lungs.',
 };
 export function explanation(name:string,system:SystemId){return EXPLANATIONS[name.toLowerCase()] ?? SYSTEMS.find(s=>s.id===system)?.description ?? '';}
+
+/**
+ * The source data files a few structures under the wrong system: shin muscles as bone (which left
+ * the lower legs bare), the brain's ventricles as heart. Checked by name against the whole atlas.
+ */
+const CORRECTIONS:[SystemId,RegExp][]=[
+ ['muscular',/^(fibularis (brevis|longus|tertius)|tibialis (anterior|posterior)|subscapularis|levator scapulae|tensor fasciae latae)$/],
+ ['nervous',/^((third|fourth|lateral) ventricle|interventricular foramen|choroid plexus of cerebral hemisphere)$/],
+ ['connective',/^(iliotibial tract|flexor retinaculum of wrist)$/],
+ ['skeletal',/^lacrimal bone$/],
+ ['cardiac',/papillary muscle of ventricle$/],
+];
+export function correctSystems(atlas:Atlas):Atlas{
+ return {...atlas,parts:atlas.parts.map(part=>{const name=part.name.toLowerCase().replace(/\b(left|right)\b ?/g,'').trim(),fix=CORRECTIONS.find(([,pattern])=>pattern.test(name));return fix&&fix[0]!==part.system?{...part,system:fix[0]}:part;})};
+}
